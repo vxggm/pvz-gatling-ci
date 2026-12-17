@@ -92,6 +92,12 @@ jobs:
             "-DVCPKG_OVERLAY_PORTS=$PWD/vcpkg-overlay-ports"
           cmake --build out/android-arm64 --target LawnProject --parallel 3
           test -s out/android-arm64/Release/libpvz_perf.so
+          # strip 调试符号：109MB -> ~35MB（用 NDK llvm-strip）
+          STRIP="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip"
+          if [ -x "$STRIP" ]; then
+            "$STRIP" --strip-all out/android-arm64/Release/libpvz_perf.so
+          fi
+          ls -la out/android-arm64/Release/libpvz_perf.so
 
       - name: Cache native snapshot
         uses: actions/upload-artifact@v4
@@ -122,9 +128,15 @@ jobs:
           cd android
           gradle assembleRelease -PpvzStagingDir="$STAGE" -PpvzMinSdk=29 \
             -PpvzBundledPak=true
-          find app/build/outputs -name '*.apk' -type f
+          # stagingDir 重定向了 build 目录，APK 在 staging/build 下；全局找
+          APK=$(find "$STAGE/build" "$PWD/build" . -name '*.apk' -type f 2>/dev/null | head -1)
+          echo "APK_PATH=$APK"
+          test -n "$APK"
+          ls -la "$APK"
 
       - uses: actions/upload-artifact@v4
         with:
           name: pvz-gatling-apk
-          path: android/app/build/outputs/**/*.apk
+          path: |
+            out/apk-stage/build/**/*.apk
+            android/app/build/outputs/**/*.apk
