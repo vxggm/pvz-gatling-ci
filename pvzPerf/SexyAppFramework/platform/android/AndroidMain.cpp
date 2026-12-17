@@ -368,6 +368,8 @@ void android_main(android_app* state) {
         );
         LogStartup("Preparing Vulkan shaders");
         ExtractAssetDirectory(state->activity->assetManager, shaderAssets, runtimeRoot / "shaders");
+        // 超级机枪射手序列帧：释放 APK assets 里的 supergatling/ 到可写目录
+        ExtractAssetDirectory(state->activity->assetManager, "supergatling", runtimeRoot / "supergatling");
         // libbass.so 不走 assets：数据目录的 so 在 targetSdk 29+ 无法 dlopen，
         // 它随 APK 装进 nativeLibraryDir，由 BassLoader 按 soname 加载。
         SetAndroidRuntimeDirectory(runtimeRoot.string());

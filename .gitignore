@@ -504,3 +504,8 @@ standalone_build.log
 
 # Generated checkout view of the external asset library
 /assets
+
+# 超级机枪射手素材（改版用，必须进仓库）
+!frames/
+!frames/**
+!frames/**/*.png

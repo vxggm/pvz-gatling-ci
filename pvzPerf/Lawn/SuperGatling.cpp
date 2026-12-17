@@ -155,7 +155,7 @@ Sexy::Image* SuperGatlingAnim::Get(Sexy::SexyAppBase* app, int form, int act, in
     static const char* ACT[] = {"IDLE","ATTACK","ULT"};
     static const char* FORM[] = {"FIRE","SNOW","GOO","ELEC","PRIMAL","TRIPLE"};
     char key[128];
-    snprintf(key, sizeof(key), "compiled/supergatling/%s/%s/frame_%03d.png",
+    snprintf(key, sizeof(key), "supergatling/%s/%s/frame_%03d.png",
              FORM[std::clamp(form,0,5)], ACT[std::clamp(act,0,2)], frame+1);
     auto it = mCache.find(key);
     if (it != mCache.end()) return it->second;

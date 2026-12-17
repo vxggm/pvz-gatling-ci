@@ -2539,10 +2539,9 @@ bool LawnApp::HasSeedType(SeedType theSeedType)
 
 bool LawnApp::SeedTypeAvailable(SeedType theSeedType)
 {
-	// 1073 chooser/store callers special-case Gatling before HasSeedType:
-	// an unpurchased upgrade must not fall through to the adventure seed count.
+	// 超级机枪射手：改版默认解锁，选卡页始终可见可选（无需商店购买）
 	if (theSeedType == SeedType::SEED_GATLINGPEA)
-		return mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PLANT_GATLINGPEA] > 0;
+		return true;
 	return HasSeedType(theSeedType);
 }
 
