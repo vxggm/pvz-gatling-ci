@@ -30,7 +30,7 @@ jobs:
           set -euxo pipefail
           sudo apt-get update -qq
           sudo apt-get install -y -qq cmake ninja-build openjdk-17-jdk zip unzip curl python3 \
-            libgl1 libx11-dev libvulkan-dev spirv-tools glslang-tools
+            libgl1 libx11-dev libvulkan-dev spirv-tools glslang-tools patchelf
           out/vcpkg/bootstrap-vcpkg.sh -disableMetrics
           # glslc 来自 shaderc（glslang-tools 只有 glslangValidator，不含 glslc）
           for pkg in glslc libshaderc1; do
@@ -90,21 +90,19 @@ jobs:
             "-DVCPKG_OVERLAY_PORTS=$PWD/vcpkg-overlay-ports"
           cmake --build out/android-arm64 --target LawnProject --parallel 3
           test -s out/android-arm64/Release/libpvz_perf.so
-          # legacy so 改名（CompatibilityActivity 加载 pvz_perf_vk10）
-          cp out/android-arm64/Release/libpvz_perf.so out/android-arm64/Release/libpvz_perf_vk10.so
-          # strip 调试符号
+          # strip 调试符号（so 名保持 libpvz_perf.so，两个 Activity 共用，无 SONAME 问题）
           STRIP="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip"
           if [ -x "$STRIP" ]; then
-            "$STRIP" --strip-all out/android-arm64/Release/libpvz_perf_vk10.so
+            "$STRIP" --strip-all out/android-arm64/Release/libpvz_perf.so
           fi
-          ls -la out/android-arm64/Release/libpvz_perf_vk10.so
+          ls -la out/android-arm64/Release/libpvz_perf.so
 
       - name: Cache native snapshot
         uses: actions/upload-artifact@v4
         with:
           name: pvz-gatling-native-snapshot-vk10
           path: |
-            out/android-arm64/Release/libpvz_perf_vk10.so
+            out/android-arm64/Release/libpvz_perf.so
             out/android-arm64/Release/shaders/
           retention-days: 90
 
@@ -119,7 +117,7 @@ jobs:
           mkdir -p "$STAGE/assets/shaders-vk10"
           cp -r out/android-arm64/Release/shaders/. "$STAGE/assets/shaders-vk10/" 2>/dev/null || true
           echo "staged vk10 shaders: $(find "$STAGE/assets/shaders-vk10" -name '*.spv' | wc -l)"
-          cp out/android-arm64/Release/libpvz_perf_vk10.so "$STAGE/jniLibs/arm64-v8a/"
+          cp out/android-arm64/Release/libpvz_perf.so "$STAGE/jniLibs/arm64-v8a/"
           BASS=$(find "$PWD/out/bass-android" -path '*arm64*' -name 'libbass.so' -print -quit)
           cp "$BASS" "$STAGE/jniLibs/arm64-v8a/libbass.so"
           cp out/android-arm64/Release/main.pak64 "$STAGE/assets/main.pak64" 2>/dev/null || true
