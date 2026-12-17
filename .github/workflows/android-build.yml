@@ -43,11 +43,15 @@ jobs:
           "$RUNNER_TEMP/native-tools/glslc" --version
           echo "$RUNNER_TEMP/native-tools" >> "$GITHUB_PATH"
           echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
-          # 固定官方同款 NDK 27.2.12479018（clang 18），不用 runner 默认的 NDK 30（clang 22 会编进 SVE2）
+          # 固定官方同款 NDK 27.2.12479018（clang 18），不用 runner 默认的 NDK 30（clang 22 编进 SVE2）
           NDK=/usr/local/lib/android/sdk/ndk/27.2.12479018
           if [ ! -d "$NDK" ]; then
-            echo "NDK 27.2.12479018 not preinstalled, installing..."
-            yes | sdkmanager "ndk;27.2.12479018" >/dev/null
+            echo "NDK 27.2.12479018 not preinstalled, installing via sdkmanager..."
+            SDKMGR=/usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager
+            if [ ! -x "$SDKMGR" ]; then SDKMGR=$(ls /usr/local/lib/android/sdk/cmdline-tools/*/bin/sdkmanager 2>/dev/null | tail -1 || true); fi
+            echo "SDKMGR=$SDKMGR"
+            test -n "$SDKMGR"
+            yes | "$SDKMGR" "ndk;27.2.12479018" >/dev/null 2>&1
           fi
           test -d "$NDK"
           echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
