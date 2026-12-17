@@ -43,24 +43,19 @@ jobs:
           "$RUNNER_TEMP/native-tools/glslc" --version
           echo "$RUNNER_TEMP/native-tools" >> "$GITHUB_PATH"
           echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
-          # 选官方同款 NDK 27.x（clang 18），不用 runner 默认的 NDK 30（clang 22 编进 SVE2）
-          echo "=== preinstalled NDKs ==="
-          ls -d /usr/local/lib/android/sdk/ndk/* 2>/dev/null || true
+          # 官方同款 NDK r27c (=27.2.12479018, clang18)：直接 curl 官方 zip，不靠 sdkmanager/license
           NDK=/usr/local/lib/android/sdk/ndk/27.2.12479018
           if [ ! -d "$NDK" ]; then
-            # 退而求其次：选 26.x/27.x（clang 17/18），只要不是 30
-            NDK=$(ls -d /usr/local/lib/android/sdk/ndk/26.* /usr/local/lib/android/sdk/ndk/27.* 2>/dev/null | sort -V | tail -1 || true)
-          fi
-          if [ -z "$NDK" ] || [ ! -d "$NDK" ]; then
-            echo "NDK 26/27 not preinstalled, installing via sdkmanager..."
-            SDKMGR=/usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager
-            if [ ! -x "$SDKMGR" ]; then SDKMGR=$(ls /usr/local/lib/android/sdk/cmdline-tools/*/bin/sdkmanager 2>/dev/null | tail -1 || true); fi
-            echo "SDKMGR=$SDKMGR"
-            yes | "$SDKMGR" "ndk;27.2.12479018"
-            NDK=/usr/local/lib/android/sdk/ndk/27.2.12479018
+            echo "Downloading NDK r27c (clang18) from dl.google.com..."
+            curl -fL --retry 3 https://dl.google.com/android/repository/android-ndk-r27c-linux.zip -o /tmp/ndk27c.zip
+            mkdir -p /usr/local/lib/android/sdk/ndk
+            unzip -q /tmp/ndk27c.zip -d /tmp/ndk27c-extract
+            mv /tmp/ndk27c-extract/android-ndk-r27c "$NDK"
+            rm -rf /tmp/ndk27c.zip /tmp/ndk27c-extract
           fi
           echo "Selected NDK: $NDK"
           test -d "$NDK"
+          "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++" --version | head -1
           echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
           echo "Using NDK: $NDK"
 
