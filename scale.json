@@ -1,0 +1,17 @@
+{
+  "HDR": {
+    "enable": false,
+    "strength": 1.0
+  },
+  "window": {
+    "multiplier": 2,
+    "effects": []
+  },
+  "fullScreen": {
+    "output": {
+      "width": 0,
+      "height": 0
+    },
+    "effects": []
+  }
+}

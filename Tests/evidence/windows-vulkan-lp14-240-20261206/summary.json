@@ -1,0 +1,25 @@
+{
+  "label": "4.0.13beta Vulkan 1.3 600p LPE14",
+  "selection": "segment=game, valid=1, scene=3, foreground=1",
+  "seconds": 362.9999719,
+  "valid_samples": 363,
+  "recorded_seconds": 373.0004705,
+  "frames": 77474,
+  "cpu_seconds": 321.71875,
+  "fps": 213.42701376666415,
+  "update_hz": 213.48486501081186,
+  "cpu_percent": 88.62776168165318,
+  "cpu_ms_per_frame": 4.152602808684204,
+  "wave_first": 0,
+  "wave_last": 20,
+  "fps_min": 157.9653108177386,
+  "fps_max": 241.05874601639016,
+  "max_interval_cpu_ms": 6.329113924050634,
+  "excluded": {
+    "preroll": 2,
+    "paused": 1,
+    "other-scene": 7
+  },
+  "executable_sha256": "a016080def2adc264b36c32e58aac9bd1eb4d0957ff972f9c480ba766ad37cb5",
+  "stop_reason": "game-exited"
+}

@@ -1,0 +1,3 @@
+PASS frozen DrawScreen 128 warmup, 640 samples, 32 plants, 40 zombies, 800x600; flush/readback excluded
+population after phases: 32 plants, 40 zombies
+PASS stacked, empty, dead and imitater flower-pot lookups

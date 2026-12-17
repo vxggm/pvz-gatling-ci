@@ -1,0 +1,18 @@
+{
+  "affinity": "0x4000",
+  "fixed_scene_pixels": 480000,
+  "fixed_scene_sha256": "0ab2c9567d04538f640f43db8dab897988e016a9ab9cef2ef5765688f5a11f7f",
+  "fixed_scene_equal": true,
+  "lookup_rounds": 14,
+  "queries_per_side_per_round": 8192,
+  "plant_population": 85,
+  "old_scan_ns": 434.4785,
+  "cell_index_ns": 12.5732,
+  "lookup_ratio": 34.555920529379954,
+  "replay_rows_matching_logged_state": 25,
+  "replay_rows": 25,
+  "ordinary_replay_draw_ms": 1.9918183999999999,
+  "indexed_replay_draw_ms": 1.93364136,
+  "control_executable_sha256": "d5a2cf1cc2ca7c79bef7a97a02a92a21cf720cd26aa537c3e4ec652cf0929512",
+  "candidate_executable_sha256": "8652e1704e750a0f9b719ccb3cefc8a5cfa84853e48f5c00a0525636e3c2cb7b"
+}

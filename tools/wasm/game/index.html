@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./launcher.css"><title>pvz_perf · 网页</title>
+<body>
+<header><div><strong>pvz_perf</strong><span class="tag" id="web-version">网页</span></div><div class="toolbar"><span id="viewport-info"></span></div></header>
+<main><div class="stage" id="stage">
+<canvas id="canvas" width="800" height="600" tabindex="0" aria-label="植物大战僵尸游戏画面" oncontextmenu="event.preventDefault()"></canvas>
+<output id="game-fps" hidden title="游戏绘制计数；实际呈现还受屏幕和浏览器限制">FPS —</output>
+<div id="startup-status" role="status" aria-live="polite" hidden></div>
+<div id="audio-warning" role="status" aria-live="polite" hidden></div>
+<section id="cover"><form id="launch-form" class="panel">
+<h1>pvz_perf</h1><p class="intro">设置好画面与帧率，进入游戏。</p>
+<div class="launch-row top-actions"><div class="primary-actions"><button id="start" type="submit" disabled>开始游戏</button><a id="high-resolution" class="secondary" target="_blank" rel="noopener noreferrer" hidden>高清版</a></div><div class="load-state"><span id="status" role="status" aria-live="polite">正在加载程序和资源…</span><progress id="progress"></progress></div><strong id="cloud-upload-warning" role="status" aria-live="assertive" hidden>正在上传云端，请勿关闭或刷新页面。</strong><strong id="quit-save-warning">请通过游戏菜单选择 Quit 正常退出，并等待云端上传完成。不要直接杀进程、关闭或刷新页面，否则用户进度可能无法同步。</strong><strong id="level-save-cloud-warning">注意：关卡 DAT64 存档不会上传云端。关卡中的阵容、波次和未完成进度仅保存在当前浏览器，请在“高级 → 存档维护”中导出 ZIP 备份。</strong><small id="cloud-status" role="status"></small><small id="lineup-cloud-status" role="status"></small></div>
+<div class="settings">
+
+<label class="field"><span>目标帧率</span><input id="target-fps" type="number" min="10" max="1000000000" step="1" value="100" required><small id="target-fps-info">最低 10 FPS；实际绘制受浏览器与屏幕限制。</small></label>
+
+<label class="check"><input id="auto-fps" type="checkbox" checked><span>自动跟随浏览器刷新节奏<small id="refresh-info">正在估算…</small></span></label>
+
+<label class="check"><input id="landscape-ui" type="checkbox"><span>使用横板 UI<small>窗口较窄时回退桌面 UI，布局在启动时确定。</small></span></label>
+<label class="check"><input id="unlock-all-levels" type="checkbox"><span>全解锁<small>默认关闭；需投币解锁。开放全部已实现关卡与 Limbo，不修改用户进度。</small></span></label>
+<label class="field volume audio-sfx"><span>音效音量 <output id="volume-value">100</output></span><input id="sfx-volume" type="range" min="0" max="100" value="100"></label>
+<label class="field volume audio-music"><span>音乐音量 <output id="music-value">100</output></span><input id="music-volume" type="range" min="0" max="100" value="100"></label>
+<label class="check"><input id="mute-audio" type="checkbox"><span>静音</span></label>
+<label class="check launch-fullscreen"><input id="launch-fullscreen" type="checkbox"><span>启动时独占全屏<small>需要浏览器允许；未启用时只铺满网页。</small></span></label>
+<div class="field save-management"><span>存档管理</span><button id="custom-save" class="secondary" type="button">自定义存档</button><small>用户进度、可视化布阵和 DAT64 导入／导出。</small><button id="save-local" hidden class="secondary" type="button">重试本地保存</button><small id="local-save-status" role="status"></small><a id="coin-video" class="secondary video-link" target="_blank" rel="noopener noreferrer">前往投币视频</a><small id="reward-status" role="status" aria-live="polite"></small></div>
+</div>
+
+<details id="advanced-settings"><summary>高级</summary><div class="settings"><label class="field" id="graphics-field" hidden><span>图形接口</span><select id="graphics-backend" disabled><option value="">正在检测图形接口…</option></select><small id="graphics-info">正在检测浏览器能力…</small><details><summary>设备图形能力</summary><pre id="graphics-capabilities">正在检测…</pre></details></label><label class="field" id="memory-field" hidden><span>Wasm 位数</span><select id="memory-model" disabled><option value="wasm32">自动检测</option></select><small id="memory-info">支持 Memory64 时优先 64 位，否则使用 32 位；设置和存档共用。</small></label><label class="field"><span>画面比例</span><select id="aspect"><option value="auto">随可用窗口自动调整</option><option value="4:3">4:3</option><option value="16:9">16:9</option><option value="21:9">21:9</option></select><small>保持比例，不拉伸；超出 4:3～21:9 的部分留黑边。</small></label><label class="check"><input id="show-fps" type="checkbox"><span>显示帧率<small>显示游戏绘制帧率，默认关闭。</small></span></label></div><section id="save-maintenance-settings"><h3>存档维护</h3><button id="export-save-zip" class="secondary" type="button">导出全部存档（ZIP）</button><small id="export-save-zip-status" role="status"></small><button id="export-save-text" class="secondary" type="button">导出存档（DAT64／文本）</button><button id="restore-save-text" class="secondary" type="button">恢复存档（DAT64／文本）</button><p class="note">请先从游戏菜单退出。修复和文本导出不需要投币；关卡 DAT64 不会上传云端，请自行备份。</p></section><section id="diagnostics-settings" aria-label="故障诊断"><h3>故障诊断</h3><label class="check"><input id="diagnostics-enabled" type="checkbox"><span><span id="diagnostics-label">记录运行诊断（默认关闭）</span><small>开启后每 10 秒保留一次状态，最多 90 条。闪退后重新打开此页面导出；记录只保存在本机，不包含账号或存档。</small></span></label><button id="export-diagnostics" class="secondary" type="button">导出诊断记录</button><p class="note">未开启记录时，也可导出当前环境和状态；不会补出此前的运行记录。</p></section></details>
+
+<p class="note">设置和用户资料保存在当前浏览器。请通过游戏菜单正常退出。</p>
+</form></section><div id="error" role="alert" hidden></div>
+</div></main>
+<dialog id="save-editor-dialog" aria-label="自定义存档"><iframe id="save-editor-frame" title="PvzDevTools 可视化存档修改器" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals"></iframe></dialog>
+<dialog id="diagnostics-dialog" aria-label="诊断记录"><h2>诊断记录</h2><p>闪退前的记录在 previous 中。没有正常退出标记也可能是关闭标签页，不能单独认定为崩溃。页面无法读取 iOS 系统崩溃日志。</p><textarea id="diagnostics-text" readonly aria-label="诊断 JSON"></textarea><div><button id="diagnostics-copy" type="button">复制</button><button id="diagnostics-download" type="button">下载诊断文件</button><button id="diagnostics-close" type="button" class="secondary">关闭</button></div></dialog>
+<dialog id="save-maintenance-dialog" aria-labelledby="maintenance-title"><h2 id="maintenance-title"></h2><p id="maintenance-description"></p><label class="field" id="maintenance-file-field"><span>浏览器内的存档</span><select id="maintenance-save"></select></label><textarea id="maintenance-text" readonly aria-label="完整存档文本" spellcheck="false"></textarea><p id="maintenance-status" role="status"></p><div id="maintenance-export-actions"><button id="maintenance-download-binary" type="button">保存／分享原始存档</button><button id="maintenance-copy" type="button">复制全文</button><button id="maintenance-download" type="button">保存／分享 TXT</button></div><div id="maintenance-restore-actions" hidden><label class="field"><span>选择 DAT64／用户资料／TXT 文件</span><input id="maintenance-import-file" type="file" accept=".dat64,.dat,.txt,.json,application/octet-stream,text/plain,application/json"></label><label class="field"><span>目标存档文件名（导入原始文件时使用）</span><input id="maintenance-target-name" spellcheck="false" disabled></label><label class="check"><input id="maintenance-overwrite" type="checkbox"><span>确认覆盖同名存档，原档会备份</span></label><button id="maintenance-restore" type="button" disabled>校验并恢复存档</button></div><div><button id="maintenance-close" type="button" class="secondary">关闭</button></div></dialog>
+<form id="web-text-input" hidden><label for="web-text-value">游戏文本输入（ASCII）</label><input id="web-text-value" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button type="submit">完成</button></form>
+<footer><span>点击／拖动 · 空格暂停 · Esc 菜单</span><span>基于 <a href="https://github.com/wszqkzqk/PvZ-Portable" target="_blank" rel="noopener">PvZ-Portable</a> 修改 · <a href="https://github.com/YuHao2006/pvz_perf" target="_blank" rel="noopener">源码与原生版</a></span></footer>
+<script src="./web-config.js"></script><script src="./graphics-config.js"></script><script defer src="./launcher.js"></script>
+
+
+
+
+</body></html>

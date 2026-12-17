@@ -1,0 +1,24 @@
+{
+  "benchmark": "survival-endless",
+  "acceptance": "User advanced retail endless to a typical zombie composition; this is the newly saved state from 2026-10-17 22:37:54 Asia/Shanghai.",
+  "source": "C:/ProgramData/PopCap Games/PlantsVsZombies/userdata/game3_13.dat",
+  "original": {
+    "file": "game3_13.dat",
+    "bytes": 519016,
+    "mode": 13,
+    "sha256": "a1bbc2f43a129b655f0068de8f28a731f1ef6814170419d3f4ec406436437cf1"
+  },
+  "conversion": {
+    "tool": "pvz_dat64_converter",
+    "target": "dat64-v5",
+    "schema": "0x10747",
+    "minor": 1,
+    "mode": 58
+  },
+  "saved_state": {
+    "currentWave": 0,
+    "mainCounter": 229196,
+    "nextSurvivalStageCounter": 0,
+    "card_selection_checkpoint": false
+  }
+}

@@ -1,0 +1,51 @@
+plugins { id 'com.android.application' }
+def stagingDir = providers.gradleProperty('pvzStagingDir')
+if (stagingDir.isPresent()) layout.buildDirectory.set(file(stagingDir.get() + '/build'))
+
+def gameRoot = rootProject.projectDir.parentFile
+def saveEditorAssets = layout.buildDirectory.dir('generated/pvz-save-assets')
+def stageSaveEditor = tasks.register('stageSaveEditor', Sync) {
+    from(new File(gameRoot, 'harmonyos/entry/src/main/resources/rawfile/save-editor'))
+    from(new File(gameRoot, 'tools/bin/web')) {
+        include 'lineup-library.js', 'save-codec.js', 'save-generate.js', 'save-lineups.js',
+                'save-model.js', 'save-prefab.js', 'save-tool-core.js'
+    }
+    into(saveEditorAssets.map { it.dir('save-editor') })
+}
+
+android { namespace 'com.openpvz.perf'; compileSdk 35
+    ndkVersion '27.2.12479018'
+    lint { checkReleaseBuilds false }
+    buildFeatures { buildConfig true }
+    defaultConfig {
+        applicationId 'com.openpvz.perf'
+        minSdk providers.gradleProperty('pvzMinSdk').getOrElse('34').toInteger()
+        targetSdk 35
+        ndk { abiFilters 'arm64-v8a', 'x86_64' }
+        def compatibility = providers.gradleProperty('pvzVulkanCompatibility').getOrElse('false')
+        buildConfigField 'boolean', 'VULKAN_COMPATIBILITY', compatibility
+        buildConfigField 'boolean', 'HIGH_RESOLUTION', providers.gradleProperty('pvzHighResolution').getOrElse('false')
+        buildConfigField 'boolean', 'BUNDLED_PAK', providers.gradleProperty('pvzBundledPak').getOrElse('false')
+        manifestPlaceholders = [pvzVulkanCompatibility: compatibility]
+        versionCode 46
+        versionName '4.0.16alpha'
+        buildConfigField 'boolean', 'HDR_DEVICE_TEST', providers.gradleProperty('pvzHdrTest').getOrElse('false')
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    sourceSets { main {
+        if (providers.gradleProperty('pvzStagingDir').isPresent()) {
+            def staging = providers.gradleProperty('pvzStagingDir').get()
+            assets.srcDirs = [staging + '/assets']
+            jniLibs.srcDirs = [staging + '/jniLibs']
+        } else { jniLibs.srcDirs = ['src/main/jniLibs'] }
+        assets.srcDir(saveEditorAssets)
+    } }
+    packaging { jniLibs { useLegacyPackaging true }; resources { excludes += ['META-INF/*'] } }
+    aaptOptions { noCompress 'pak64' }
+}
+
+
+tasks.named('preBuild').configure { dependsOn(stageSaveEditor) }
