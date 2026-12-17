@@ -96,6 +96,10 @@ jobs:
           STAGE="$PWD/out/apk-stage"
           mkdir -p "$STAGE/assets" "$STAGE/jniLibs/arm64-v8a"
           cp -r out/android-arm64/Release/assets/* "$STAGE/assets/" 2>/dev/null || true
+          # Vulkan shader：CMake POST_BUILD 输出到 Release/shaders，APK 要在 assets/shaders
+          mkdir -p "$STAGE/assets/shaders"
+          cp -r out/android-arm64/Release/shaders/. "$STAGE/assets/shaders/" 2>/dev/null || true
+          echo "staged shaders: $(find "$STAGE/assets/shaders" -name '*.spv' | wc -l)"
           cp out/android-arm64/Release/libpvz_perf.so "$STAGE/jniLibs/arm64-v8a/"
           BASS=$(find "$PWD/out/bass-android" -path '*arm64*' -name 'libbass.so' -print -quit)
           cp "$BASS" "$STAGE/jniLibs/arm64-v8a/libbass.so"
