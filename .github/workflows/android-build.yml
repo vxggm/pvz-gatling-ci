@@ -128,10 +128,10 @@ jobs:
           cd android
           gradle assembleRelease -PpvzStagingDir="$STAGE" -PpvzMinSdk=29 \
             -PpvzBundledPak=true
-          # stagingDir 重定向了 build 目录，APK 在 staging/build 下；全局找
-          APK=$(find "$STAGE/build" "$PWD/build" . -name '*.apk' -type f 2>/dev/null | head -1)
+          # stagingDir 重定向了 build 目录，APK 固定在 staging/build/outputs/apk/release/
+          APK="$STAGE/build/outputs/apk/release/app-release-unsigned.apk"
           echo "APK_PATH=$APK"
-          test -n "$APK"
+          test -s "$APK"
           ls -la "$APK"
 
       - uses: actions/upload-artifact@v4
