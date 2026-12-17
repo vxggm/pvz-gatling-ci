@@ -110,6 +110,8 @@ public class PerfActivity extends NativeActivity implements InputManager.InputDe
     @Override
     protected void onCreate(Bundle state) {
         final boolean legacy = this instanceof CompatibilityActivity;
+        // 启动实时 logcat 抓取，native 崩溃堆栈写进外部私有目录 logcat.txt
+        StartupDiagnostics.startLogcatCapture(this);
         StartupDiagnostics.note(this, legacy, "Game Activity entered");
         try {
             saveAccess = AndroidSaveFiles.open(this);

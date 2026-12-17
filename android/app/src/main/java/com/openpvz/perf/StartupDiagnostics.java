@@ -16,7 +16,18 @@ final class StartupDiagnostics {
     private StartupDiagnostics() {}
 
     private static File file(Context context, boolean legacy) {
-        return new File(context.getFilesDir(), legacy ? "startup-vk10.txt" : "startup-vk13.txt");
+        String name = legacy ? "startup-vk10.txt" : "startup-vk13.txt";
+        // 优先写外部私有目录（/storage/emulated/0/Android/data/<pkg>/files），用户可读；
+        // 失败回退内部 filesDir。这样秒退后也能从文件里看到启动轨迹。
+        File external = context.getExternalFilesDir(null);
+        if (external != null) {
+            File f = new File(external, name);
+            try {
+                File parent = f.getParentFile();
+                if (parent != null && (parent.exists() || parent.mkdirs())) return f;
+            } catch (SecurityException ignored) { }
+        }
+        return new File(context.getFilesDir(), name);
     }
 
     static void begin(Context context, boolean legacy, int vulkanVersion) {
@@ -27,6 +38,37 @@ final class StartupDiagnostics {
 
     static void note(Context context, boolean legacy, String message) {
         write(context, legacy, message, true);
+    }
+
+    // 实时抓取 logcat 到外部私有目录，native 层崩溃堆栈也能被记录。
+    // 每次启动覆盖，采集 pvz_perf/AndroidRuntime/DEBUG 相关行。
+    static void startLogcatCapture(Context context) {
+        File external = context.getExternalFilesDir(null);
+        if (external == null) return;
+        final File out = new File(external, "logcat.txt");
+        new Thread(() -> {
+            Process process = null;
+            try {
+                // 清空旧日志，避免上次残留
+                try { Runtime.getRuntime().exec("logcat -c").waitFor(); } catch (Exception ignored) { }
+                process = Runtime.getRuntime().exec(new String[]{
+                        "logcat", "-v", "threadtime", "pvz_perf:V",
+                        "AndroidRuntime:V", "DEBUG:V", "*:S"});
+                java.io.BufferedReader reader = new java.io.BufferedReader(
+                        new java.io.InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8));
+                try (FileOutputStream fos = new FileOutputStream(out, false)) {
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        fos.write((line + "\n").getBytes(StandardCharsets.UTF_8));
+                        fos.flush();
+                    }
+                }
+            } catch (Exception ignored) {
+                write(context, false, "logcat capture failed: " + ignored, true);
+            } finally {
+                if (process != null) process.destroy();
+            }
+        }, "pvz-logcat").start();
     }
 
     private static void write(Context context, boolean legacy, String message, boolean append) {
