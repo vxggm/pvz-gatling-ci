@@ -26,7 +26,7 @@ jobs:
           fetch-depth: 0
           path: out/vcpkg
 
-      - name: Setup tools
+      - name: Setup tools + locate NDK
         shell: bash
         run: |
           set -euxo pipefail
@@ -34,29 +34,24 @@ jobs:
           sudo apt-get install -y -qq cmake ninja-build openjdk-17-jdk zip unzip curl python3 \
             libgl1 libx11-dev libvulkan-dev spirv-tools glslang-tools
           out/vcpkg/bootstrap-vcpkg.sh -disableMetrics
-          # Android SDK/NDK via setup-android action done in next step
-
-      - uses: android-actions/setup-android@v3
-      - name: Install NDK 27 + platform
-        shell: bash
-        run: |
-          set -euxo pipefail
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
+          NDK=$(ls -d /usr/local/lib/android/sdk/ndk/* 2>/dev/null | sort -V | tail -1)
+          test -n "$NDK"
+          echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
+          echo "Using NDK: $NDK"
 
       - uses: actions/cache@v4
         with:
           path: ~/.cache/vcpkg/archives
-          key: pvz-apk-v1-${{ hashFiles('vcpkg.json','vcpkg-overlay-ports/**') }}
+          key: pvz-apk-v2-${{ hashFiles('vcpkg.json','vcpkg-overlay-ports/**') }}
 
-      - name: Build host converter + BASS + shaders
+      - name: Build host converter + BASS
         shell: bash
         run: |
           set -euxo pipefail
           export VCPKG_ROOT="$PWD/out/vcpkg"
           cmake -S out/devtools/saveConverter/src -B out/converter -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
           cmake --build out/converter --target pvz_dat64_converter
-          # BASS Android (arm64)
           curl -fLsS --retry 3 https://www.un4seen.com/files/bass24-android.zip -o /tmp/bass.zip
           unzip -qo /tmp/bass.zip -d out/bass-android
           find out/bass-android -type f | head -20
@@ -69,7 +64,6 @@ jobs:
           BASS=$(find "$PWD/out/bass-android" -path '*arm64*' -name 'libbass.so' -print -quit)
           test -s "$BASS"
           cmake -S . -B out/android-arm64 -G Ninja \
-            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
             -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 \
             -DANDROID_NDK="$ANDROID_NDK_HOME" \
             -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF \
@@ -96,7 +90,6 @@ jobs:
           BASS=$(find "$PWD/out/bass-android" -path '*arm64*' -name 'libbass.so' -print -quit)
           cp "$BASS" "$STAGE/jniLibs/arm64-v8a/libbass.so"
           cp out/android-arm64/Release/main.pak64 "$STAGE/assets/main.pak64" 2>/dev/null || true
-          # 超级机枪序列帧：拷到 assets 根，运行时走文件系统读取（非compiled路径）
           cp -r frames/supergatling "$STAGE/assets/"
           echo "staged frames: $(find "$STAGE/assets/supergatling" -name '*.png' | wc -l)"
           cd android
