@@ -50,6 +50,10 @@ jobs:
           echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
           echo "Using NDK: $NDK"
 
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
       - uses: actions/cache@v4
         with:
           path: ~/.cache/vcpkg/archives
@@ -89,6 +93,15 @@ jobs:
           cmake --build out/android-arm64 --target LawnProject --parallel 3
           test -s out/android-arm64/Release/libpvz_perf.so
 
+      - name: Cache native snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: pvz-gatling-native-snapshot
+          path: |
+            out/android-arm64/Release/libpvz_perf.so
+            out/android-arm64/Release/shaders/
+          retention-days: 90
+
       - name: Stage + Gradle APK
         shell: bash
         run: |
@@ -107,7 +120,7 @@ jobs:
           cp -r frames/supergatling "$STAGE/assets/"
           echo "staged frames: $(find "$STAGE/assets/supergatling" -name '*.png' | wc -l)"
           cd android
-          ./gradlew assembleRelease -PpvzStagingDir="$STAGE" -PpvzMinSdk=29 \
+          gradle assembleRelease -PpvzStagingDir="$STAGE" -PpvzMinSdk=29 \
             -PpvzBundledPak=true
           find app/build/outputs -name '*.apk' -type f
 
