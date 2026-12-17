@@ -90,8 +90,8 @@ const LawnStrings gStr =
 	"Gives you silver and gold coins",  // MARIGOLD_TOOLTIP
 	"Melon-pult",  // MELON_PULT
 	"Does heavy damage to groups of zombies",  // MELON_PULT_TOOLTIP
-	"Gatling Pea",  // GATLING_PEA
-	"Shoots four peas at a time\n(requires repeater)",  // GATLING_PEA_TOOLTIP
+	"超级机枪射手",  // GATLING_PEA
+	"每轮4发豌豆，每发10%概率触发扇形大招\n六形态：火焰/寒冰/剧毒/电能/原始/三线",  // GATLING_PEA_TOOLTIP
 	"Twin Sunflower",  // TWIN_SUNFLOWER
 	"Gives twice as much sun as a sunflower\n(requires sunflower)",  // TWIN_SUNFLOWER_TOOLTIP
 	"Gloom-shroom",  // GLOOM_SHROOM

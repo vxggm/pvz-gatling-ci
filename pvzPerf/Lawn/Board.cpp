@@ -1982,9 +1982,13 @@ void Board::InitLevel()
 			mSeedBank->mSeedPackets[i].SetPacketType((SeedType)i);
 		}
 	}
+	// 超级机枪射手：0号卡槽强制放入，保证随时可用
+	if (mSeedBank && mSeedBank->mNumPackets > 0)
+	{
+		mSeedBank->mSeedPackets[0].SetPacketType(SeedType::SEED_GATLINGPEA);
+	}
 	// 将所有子控件标记为已变动
 	MarkAllDirty();
-
 	mPaused = false;
 	mOutOfMoneyEndTimeNs = 0;
 	if (StageHasFog())
