@@ -79,6 +79,7 @@ jobs:
             -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24 \
             -DANDROID_NDK="$ANDROID_NDK_HOME" \
             -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF \
+            -DPVZ_ANDROID_CPU_BASELINE=armv8-a \
             -DPVZ_BUILD_LEGACY_GAME=ON -DPVZ_USE_CHECKED_IN_DEFINITIONS=ON \
             -DPVZ_WINDOW_BACKEND=ANDROID -DPVZ_RENDER_BACKEND=VULKAN \
             -DPVZ_VULKAN_LEGACY=ON \
@@ -96,6 +97,10 @@ jobs:
             "$STRIP" --strip-all out/android-arm64/Release/libpvz_perf.so
           fi
           ls -la out/android-arm64/Release/libpvz_perf.so
+          # 验证：armv8 基线不应带 SVE2 指令符号（MT6771 Cortex-A73 无 SVE2）
+          SVE=$(strings out/android-arm64/Release/libpvz_perf.so | grep -c 'N_SVE2\\|SVE2' || true)
+          echo "SVE2 symbols: $SVE"
+          test "$SVE" -eq 0 || echo "WARNING: SVE2 symbols present, may crash on armv8 device"
 
       - name: Cache native snapshot
         uses: actions/upload-artifact@v4
