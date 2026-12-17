@@ -153,10 +153,10 @@ int SuperGatlingAnim::FrameCount(int form, int act) const {
 
 Sexy::Image* SuperGatlingAnim::Get(Sexy::SexyAppBase* app, int form, int act, int frame) {
     static const char* ACT[] = {"IDLE","ATTACK","ULT"};
-    static const char* FORM[] = {"FIRE","SNOW","GOO","ELEC","PRIMAL","TRIPLE"};
+    static const char* FORM[] = {"FIRE","SNOW","GOO","ELEC","PRIMAL","TRIPLE","NORMAL"};
     char key[128];
     snprintf(key, sizeof(key), "supergatling/%s/%s/frame_%03d.png",
-             FORM[std::clamp(form,0,5)], ACT[std::clamp(act,0,2)], frame+1);
+             FORM[std::clamp(form,0,6)], ACT[std::clamp(act,0,2)], frame+1);
     auto it = mCache.find(key);
     if (it != mCache.end()) return it->second;
     Sexy::Image* img = app->GetImage(key, true, false);

@@ -10,7 +10,8 @@ inline constexpr FormFrames kForms[] = {
     { "ELEC",   31, 31, 10 },
     { "PRIMAL", 31, 31, 10 },
     { "TRIPLE", 31, 31, 10 },
+    { "NORMAL", 31, 31, 10 },
 };
-inline constexpr int kFormCount = 6;
+inline constexpr int kFormCount = 7;
 inline constexpr int kFps = 12;
 }
