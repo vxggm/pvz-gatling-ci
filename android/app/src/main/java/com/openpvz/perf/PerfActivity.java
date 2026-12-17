@@ -110,6 +110,8 @@ public class PerfActivity extends NativeActivity implements InputManager.InputDe
     @Override
     protected void onCreate(Bundle state) {
         final boolean legacy = this instanceof CompatibilityActivity;
+        // 安装全局崩溃处理器：Java/native 崩溃堆栈落盘到 crash.txt（不依赖 logcat 权限）
+        StartupDiagnostics.installCrashHandler(this);
         // 启动实时 logcat 抓取，native 崩溃堆栈写进外部私有目录 logcat.txt
         StartupDiagnostics.startLogcatCapture(this);
         StartupDiagnostics.note(this, legacy, "Game Activity entered");

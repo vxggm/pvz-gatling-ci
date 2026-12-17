@@ -10,6 +10,8 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 
 final class StartupDiagnostics {
@@ -69,6 +71,30 @@ final class StartupDiagnostics {
                 if (process != null) process.destroy();
             }
         }, "pvz-logcat").start();
+    }
+
+    // 全局未捕获异常处理器：Java/native 崩溃堆栈写进外部私有目录 crash.txt，
+    // 不依赖 logcat 权限。安装一次即可，之后所有线程异常都会落盘。
+    static void installCrashHandler(final Context context) {
+        Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+        final Thread.UncaughtExceptionHandler previous = prev;
+        Thread.setDefaultUncaughtExceptionHandler((thread, throwable) -> {
+            try {
+                File external = context.getExternalFilesDir(null);
+                if (external != null) {
+                    File crash = new File(external, "crash.txt");
+                    StringWriter sw = new StringWriter();
+                    PrintWriter pw = new PrintWriter(sw);
+                    pw.println("Thread: " + thread.getName());
+                    throwable.printStackTrace(pw);
+                    pw.flush();
+                    try (FileOutputStream out = new FileOutputStream(crash, false)) {
+                        out.write(sw.toString().getBytes(StandardCharsets.UTF_8));
+                    }
+                }
+            } catch (Exception ignored) { }
+            if (previous != null) previous.uncaughtException(thread, throwable);
+        });
     }
 
     private static void write(Context context, boolean legacy, String message, boolean append) {
