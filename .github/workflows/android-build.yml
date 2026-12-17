@@ -34,6 +34,16 @@ jobs:
           sudo apt-get install -y -qq cmake ninja-build openjdk-17-jdk zip unzip curl python3 \
             libgl1 libx11-dev libvulkan-dev spirv-tools glslang-tools
           out/vcpkg/bootstrap-vcpkg.sh -disableMetrics
+          # glslc 来自 shaderc（glslang-tools 只有 glslangValidator，不含 glslc）
+          for pkg in glslc libshaderc1; do
+            curl -fLsS --retry 3 "https://deb.debian.org/debian/pool/main/s/shaderc/${pkg}_2023.2-1_amd64.deb" -o /tmp/shaderc-${pkg}.deb
+            dpkg-deb -x /tmp/shaderc-${pkg}.deb "$RUNNER_TEMP/shaderc"
+          done
+          mkdir -p "$RUNNER_TEMP/native-tools"
+          printf '#!/bin/sh\nLD_LIBRARY_PATH="%s/usr/lib/x86_64-linux-gnu" exec "%s/usr/bin/glslc" "$@"\n' "$RUNNER_TEMP/shaderc" "$RUNNER_TEMP/shaderc" > "$RUNNER_TEMP/native-tools/glslc"
+          chmod +x "$RUNNER_TEMP/native-tools/glslc"
+          "$RUNNER_TEMP/native-tools/glslc" --version
+          echo "$RUNNER_TEMP/native-tools" >> "$GITHUB_PATH"
           echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
           NDK=$(ls -d /usr/local/lib/android/sdk/ndk/* 2>/dev/null | sort -V | tail -1)
           test -n "$NDK"
