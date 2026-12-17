@@ -303,6 +303,7 @@ public:
     void                    UpdateBlover(std::int64_t ownerNowNs, std::int64_t visualNowNs, std::int64_t animationNowNs);
     void                    UpdateCactus(std::int64_t ownerNowNs);
     void                    StarFruitFire();
+    void                    SuperGatlingFire(std::int64_t ownerNowNs, int theRow);
     void                    UpdateTanglekelp(std::int64_t ownerNowNs, std::int64_t visualNowNs, std::int64_t animationNowNs);
     Reanimation*            AttachBlinkAnim(std::int64_t ownerNowNs, std::int64_t animationNowNs, Reanimation* theReanimBody);
     void                    UpdateReanimColor(std::int64_t ownerNowNs);

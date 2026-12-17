@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <unordered_map>
 
+namespace Sexy { class Graphics; }
 class Plant;
 class Zombie;
 
@@ -32,7 +33,7 @@ public:
     void OnPlant(Plant* p);
     void OnRemove(Plant* p);
     bool Fire(Plant* p, std::int64_t nowNs, int row, bool fromUltimate);
-    bool Draw(Plant* p, std::int64_t nowNs, class Sexy::Graphics* g, float x, float y);
+    bool Draw(Plant* p, std::int64_t nowNs, Sexy::Graphics* g, float x, float y);
     void Update(Plant* p, std::int64_t nowNs, std::uint64_t deltaNs);
     void OnImpact(int form, Zombie* z, std::int64_t nowNs);
     void SetForm(Plant* p, int form);

@@ -34,7 +34,6 @@ void SuperGatling::OnPlant(Plant* p) {
     st->mForm = (int)(Sexy::Rand() % SG_FORM_COUNT);
     st->mAct = SuperGatlingAnim::ULT; st->mFrame = 0;
     st->mBoostLevel = 1;
-    st->mUltProjectile = false;
     // 种植落地100%触发一次大招：下一帧 Fire(fromUltimate=false) 会走大招分支
     st->mUltActive = true;
 }
