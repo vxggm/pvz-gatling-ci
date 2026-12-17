@@ -14,7 +14,7 @@
             android:windowSoftInputMode="stateHidden|adjustNothing"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden" android:exported="false"
             android:process=":game_vk10">
-            <meta-data android:name="android.app.lib_name" android:value="pvz_perf_vk10" />
+            <meta-data android:name="android.app.lib_name" android:value="pvz_perf" />
         </activity>
         <provider android:name=".SaveShareProvider" android:authorities="${applicationId}.save-share"
             android:exported="false" android:grantUriPermissions="true" />

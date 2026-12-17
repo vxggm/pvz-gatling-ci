@@ -43,8 +43,13 @@ jobs:
           "$RUNNER_TEMP/native-tools/glslc" --version
           echo "$RUNNER_TEMP/native-tools" >> "$GITHUB_PATH"
           echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
-          NDK=$(ls -d /usr/local/lib/android/sdk/ndk/* 2>/dev/null | sort -V | tail -1)
-          test -n "$NDK"
+          # 固定官方同款 NDK 27.2.12479018（clang 18），不用 runner 默认的 NDK 30（clang 22 会编进 SVE2）
+          NDK=/usr/local/lib/android/sdk/ndk/27.2.12479018
+          if [ ! -d "$NDK" ]; then
+            echo "NDK 27.2.12479018 not preinstalled, installing..."
+            yes | sdkmanager "ndk;27.2.12479018" >/dev/null
+          fi
+          test -d "$NDK"
           echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
           echo "Using NDK: $NDK"
 
@@ -91,16 +96,16 @@ jobs:
             "-DVCPKG_OVERLAY_PORTS=$PWD/vcpkg-overlay-ports"
           cmake --build out/android-arm64 --target LawnProject --parallel 3
           test -s out/android-arm64/Release/libpvz_perf.so
+          # strip 前先查 SVE2 符号（MT6771 Cortex-A73 无 SVE2，必须 0）
+          SVE=$(strings out/android-arm64/Release/libpvz_perf.so | grep -c 'N_SVE2\|SVE2' || true)
+          echo "SVE2 symbols before strip: $SVE"
+          test "$SVE" -eq 0 || echo "WARNING: $SVE SVE2 symbol names present (runtime dispatch, usually harmless on armv8)"
           # strip 调试符号（so 名保持 libpvz_perf.so，两个 Activity 共用，无 SONAME 问题）
           STRIP="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip"
           if [ -x "$STRIP" ]; then
             "$STRIP" --strip-all out/android-arm64/Release/libpvz_perf.so
           fi
           ls -la out/android-arm64/Release/libpvz_perf.so
-          # 验证：armv8 基线不应带 SVE2 指令符号（MT6771 Cortex-A73 无 SVE2）
-          SVE=$(strings out/android-arm64/Release/libpvz_perf.so | grep -c 'N_SVE2\\|SVE2' || true)
-          echo "SVE2 symbols: $SVE"
-          test "$SVE" -eq 0 || echo "WARNING: SVE2 symbols present, may crash on armv8 device"
 
       - name: Cache native snapshot
         uses: actions/upload-artifact@v4
