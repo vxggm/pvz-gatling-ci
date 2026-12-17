@@ -509,3 +509,5 @@ standalone_build.log
 !frames/
 !frames/**
 !frames/**/*.png
+
+!android/app/src/main/res/mipmap-*/ic_launcher.png
