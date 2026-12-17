@@ -47,7 +47,7 @@ final class StartupDiagnostics {
         if (external == null) return;
         final File out = new File(external, "logcat.txt");
         new Thread(() -> {
-            Process process = null;
+            java.lang.Process process = null;
             try {
                 // 清空旧日志，避免上次残留
                 try { Runtime.getRuntime().exec("logcat -c").waitFor(); } catch (Exception ignored) { }
