@@ -87,7 +87,7 @@ jobs:
             "-DVCPKG_TARGET_TRIPLET=arm64-android" \
             "-DVCPKG_OVERLAY_PORTS=$PWD/vcpkg-overlay-ports"
           cmake --build out/android-arm64 --target LawnProject --parallel 3
-          test -s out/android-arm64/Release/libpvz.so
+          test -s out/android-arm64/Release/libpvz_perf.so
 
       - name: Stage + Gradle APK
         shell: bash
@@ -96,7 +96,7 @@ jobs:
           STAGE="$PWD/out/apk-stage"
           mkdir -p "$STAGE/assets" "$STAGE/jniLibs/arm64-v8a"
           cp -r out/android-arm64/Release/assets/* "$STAGE/assets/" 2>/dev/null || true
-          cp out/android-arm64/Release/libpvz.so "$STAGE/jniLibs/arm64-v8a/"
+          cp out/android-arm64/Release/libpvz_perf.so "$STAGE/jniLibs/arm64-v8a/"
           BASS=$(find "$PWD/out/bass-android" -path '*arm64*' -name 'libbass.so' -print -quit)
           cp "$BASS" "$STAGE/jniLibs/arm64-v8a/libbass.so"
           cp out/android-arm64/Release/main.pak64 "$STAGE/assets/main.pak64" 2>/dev/null || true
