@@ -127,7 +127,7 @@ jobs:
           echo "staged frames: $(find "$STAGE/assets/supergatling" -name '*.png' | wc -l)"
           cd android
           gradle assembleRelease -PpvzStagingDir="$STAGE" -PpvzMinSdk=29 \
-            -PpvzBundledPak=false
+            -PpvzBundledPak=true
           # stagingDir 重定向了 build 目录，APK 固定在 staging/build/outputs/apk/release/
           APK="$STAGE/build/outputs/apk/release/app-release-unsigned.apk"
           echo "APK_PATH=$APK"
